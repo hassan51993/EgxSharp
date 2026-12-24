@@ -1,0 +1,117 @@
+@page "/"
+@rendermode InteractiveServer
+@inject EgxClient Egx
+
+<PageTitle>Securities · EgxSharp</PageTitle>
+
+<h1>Securities <span class="h-ar" lang="ar" dir="rtl">الأوراق المالية</span></h1>
+
+<div class="toolbar">
+    <label class="field grow">
+        <span>Search <span lang="ar">بحث</span></span>
+        <input type="search" placeholder="Ticker, alias (.CA / .EGX), ISIN, English or Arabic name"
+               dir="auto" @bind="Query" @bind:event="oninput" />
+    </label>
+    <label class="field">
+        <span>Sector <span lang="ar">القطاع</span></span>
+        <select @bind="SectorCode">
+            <option value="">All sectors / كل القطاعات</option>
+            @foreach (var s in _sectors)
+            {
+                <option value="@s.Code">@s.NameEn / @s.NameAr</option>
+            }
+        </select>
+    </label>
+</div>
+
+@if (_rows is null)
+{
+    <p class="muted">Loading…</p>
+}
+else
+{
+    var shown = Filtered().ToList();
+    <p class="muted">@shown.Count of @_rows.Count securities</p>
+    @if (shown.Count == 0)
+    {
+        <p class="empty">No security matches your search. <span lang="ar" dir="rtl">لا توجد نتائج.</span></p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th>Name (English)</th>
+                        <th>الاسم (عربي)</th>
+                        <th>Sector</th>
+                        <th class="num">Last close</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in shown)
+                    {
+                        <tr>
+                            <td><a class="ticker" href="@($"security/{Uri.EscapeDataString(r.Security.Symbol)}")">@r.Security.Symbol</a></td>
+                            <td><a href="@($"security/{Uri.EscapeDataString(r.Security.Symbol)}")" dir="auto">@r.Security.NameEn</a></td>
+                            <td dir="auto">@r.Security.NameAr</td>
+                            <td>
+                                @if (r.Sector is not null)
+                                {
+                                    <span>@r.Sector.NameEn</span> <span class="muted" dir="auto">@r.Sector.NameAr</span>
+                                }
+                                else
+                                {
+                                    @r.Security.Sector
+                                }
+                            </td>
+                            <td class="num">@(r.Last is null ? "—" : Fmt.Price(r.Last.Close))</td>
+                            <td>@(r.Last is null ? "—" : Fmt.Date(r.Last.Date))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private sealed record Row(Security Security, SectorInfo? Sector, DailyBar? Last);
+
+    private IReadOnlyList<SectorInfo> _sectors = [];
+    private List<Row>? _rows;
+
+    private string Query { get; set; } = "";
+    private string SectorCode { get; set; } = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sectors = await Egx.GetSectorsAsync();
+        var securities = await Egx.GetSecuritiesAsync();
+        var rows = new List<Row>(securities.Count);
+        foreach (var s in securities.OrderBy(s => s.Symbol, StringComparer.Ordinal))
+        {
+            var sector = _sectors.FirstOrDefault(x => string.Equals(x.Code, s.Sector, StringComparison.OrdinalIgnoreCase));
+            rows.Add(new Row(s, sector, await Egx.GetLatestBarAsync(s.Symbol)));
+        }
+        _rows = rows;
+    }
+
+    private IEnumerable<Row> Filtered()
+    {
+        IEnumerable<Row> rows = _rows ?? [];
+        if (!string.IsNullOrEmpty(SectorCode))
+            rows = rows.Where(r => string.Equals(r.Security.Sector, SectorCode, StringComparison.OrdinalIgnoreCase));
+        var q = Query.Trim();
+        if (q.Length == 0) return rows;
+        var upper = q.ToUpperInvariant();
+        return rows.Where(r =>
+            r.Security.Symbol.Contains(upper, StringComparison.Ordinal)
+            || r.Security.Aliases.Any(a => a.Contains(q, StringComparison.OrdinalIgnoreCase))
+            || (r.Security.Isin?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
+            || r.Security.NameEn.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || (r.Security.NameAr?.Contains(q, StringComparison.Ordinal) ?? false));
+    }
+}

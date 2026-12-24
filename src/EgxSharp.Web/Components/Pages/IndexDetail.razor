@@ -1,0 +1,197 @@
+@page "/indices/{Code}"
+@rendermode InteractiveServer
+@using EgxSharp.Indicators
+@inject EgxClient Egx
+
+<PageTitle>@(_code ?? "Index") · EgxSharp</PageTitle>
+
+<p class="crumbs"><a href="indices">← All indices</a></p>
+
+@if (_loading)
+{
+    <p class="muted">Loading…</p>
+}
+else if (_code is null)
+{
+    <div class="not-found">
+        <h1>Index not found</h1>
+        <p>No index matches “<strong>@Code</strong>”.</p>
+        <p lang="ar" dir="rtl">لم يتم العثور على هذا المؤشر.</p>
+        <p><a href="indices">Back to the indices list</a></p>
+    </div>
+}
+else
+{
+    <header class="page-head">
+        <h1><span class="ticker">@_code</span> index</h1>
+        @if (_values.Count > 0)
+        {
+            var first = _values[0];
+            var last = _values[^1];
+            var change = first.Close == 0 ? 0 : (double)((last.Close - first.Close) / first.Close * 100);
+            <div class="quote">
+                <div class="quote-price">@Fmt.Price(last.Close)</div>
+                <div class="@(change >= 0 ? "up" : "down")">@Fmt.Percent(change) over the range</div>
+                <div class="muted">Last value @Fmt.Date(last.Date)</div>
+            </div>
+        }
+    </header>
+
+    <section class="card">
+        <div class="toolbar">
+            <label class="field">
+                <span>From</span>
+                <input type="date" min="@Fmt.Date(_firstDate)" max="@Fmt.Date(_lastDate)" @bind="From" @bind:after="CustomAsync" />
+            </label>
+            <label class="field">
+                <span>To</span>
+                <input type="date" min="@Fmt.Date(_firstDate)" max="@Fmt.Date(_lastDate)" @bind="To" @bind:after="CustomAsync" />
+            </label>
+            <label class="field">
+                <span>Range</span>
+                <select @bind="Preset" @bind:after="ApplyPresetAsync">
+                    <option value="">Custom</option>
+                    <option value="1m">1 month</option>
+                    <option value="3m">3 months</option>
+                    <option value="6m">6 months</option>
+                    <option value="1y">1 year</option>
+                    <option value="all">All data</option>
+                </select>
+            </label>
+            <label class="field check">
+                <input type="checkbox" @bind="ShowSma" @bind:after="LoadAsync" />
+                <span>SMA(20) overlay</span>
+            </label>
+        </div>
+
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
+        }
+        else
+        {
+            <SvgChart Title="@($"{_code} closes")" Height="320" Series="_series" />
+        }
+    </section>
+
+    <section class="card">
+        <h2>Last 20 values <span class="muted small">newest first</span></h2>
+        @if (_values.Count == 0)
+        {
+            <p class="empty">No values in this range.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>Date</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th><th class="num">Close</th><th class="num">Change</th></tr></thead>
+                    <tbody>
+                        @for (var i = _values.Count - 1; i >= Math.Max(0, _values.Count - 20); i--)
+                        {
+                            var v = _values[i];
+                            double? chg = i > 0 && _values[i - 1].Close != 0 ? (double)((v.Close - _values[i - 1].Close) / _values[i - 1].Close * 100) : null;
+                            <tr>
+                                <td>@Fmt.Date(v.Date)</td>
+                                <td class="num">@Fmt.Price(v.Open)</td>
+                                <td class="num">@Fmt.Price(v.High)</td>
+                                <td class="num">@Fmt.Price(v.Low)</td>
+                                <td class="num">@Fmt.Price(v.Close)</td>
+                                <td class="num @(chg is null ? "" : chg >= 0 ? "up" : "down")">@(chg is null ? "—" : Fmt.Percent(chg.Value))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    private bool _loading = true;
+    private string? _loadedFor;
+    private string? _code;
+    private IReadOnlyList<IndexValue> _all = [];
+    private IReadOnlyList<IndexValue> _values = [];
+    private IReadOnlyList<ChartSeries> _series = [];
+    private DateOnly _firstDate, _lastDate;
+    private string? _error;
+
+    private DateOnly From { get; set; }
+    private DateOnly To { get; set; }
+    private string Preset { get; set; } = "6m";
+    private bool ShowSma { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedFor == Code) return;
+        _loadedFor = Code;
+        _loading = true;
+        var codes = await Egx.GetIndexCodesAsync();
+        _code = codes.FirstOrDefault(c => string.Equals(c, Code?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (_code is null)
+        {
+            _loading = false;
+            return;
+        }
+        _all = await Egx.GetAllIndexValuesAsync(_code);
+        if (_all.Count > 0)
+        {
+            _firstDate = _all[0].Date;
+            _lastDate = _all[^1].Date;
+            To = _lastDate;
+            From = MarketData.DefaultFrom(_firstDate, _lastDate);
+        }
+        Preset = "6m";
+        await LoadAsync();
+        _loading = false;
+    }
+
+    private async Task ApplyPresetAsync()
+    {
+        if (_all.Count == 0) return;
+        To = _lastDate;
+        From = Preset switch
+        {
+            "1m" => _lastDate.AddMonths(-1),
+            "3m" => _lastDate.AddMonths(-3),
+            "6m" => _lastDate.AddMonths(-6),
+            "1y" => _lastDate.AddYears(-1),
+            "all" => _firstDate,
+            _ => From,
+        };
+        if (From < _firstDate) From = _firstDate;
+        await LoadAsync();
+    }
+
+    private async Task CustomAsync()
+    {
+        Preset = "";
+        await LoadAsync();
+    }
+
+    private Task LoadAsync()
+    {
+        if (From > To)
+        {
+            _error = "The start date is after the end date. / تاريخ البداية بعد تاريخ النهاية.";
+            return Task.CompletedTask;
+        }
+        _error = null;
+        _values = _all.Where(v => v.Date >= From && v.Date <= To).ToList();
+        var series = new List<ChartSeries>
+        {
+            new("Close", ChartColors.Price, _values.Select(v => new ChartPoint(v.Date, (double)v.Close)).ToList()) { StrokeWidth = 1.8 },
+        };
+        if (ShowSma)
+        {
+            // Computed over all history so the average is warmed up at the first visible date.
+            var sma = TechnicalIndicators.Sma(_all.Select(v => (double)v.Close).ToList(), 20);
+            series.Add(new("SMA(20)", ChartColors.Overlay,
+                _all.Select((v, i) => new ChartPoint(v.Date, sma[i])).Where(p => p.Date >= From && p.Date <= To).ToList()));
+        }
+        _series = series;
+        return Task.CompletedTask;
+    }
+}

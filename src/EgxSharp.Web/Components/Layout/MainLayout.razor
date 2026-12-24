@@ -1,0 +1,30 @@
+@inherits LayoutComponentBase
+
+<div class="wip-banner" role="note">
+    <p lang="ar" dir="rtl">تحت التطوير، مش نسخة نهائية، ومش للاستخدام في production. البيانات المعروضة مصطنعة.</p>
+    <p lang="en" dir="ltr">Work in progress, not final, not for production use. Data shown is synthetic.</p>
+</div>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="">EgxSharp <span class="brand-sub">demo</span></a>
+        <nav class="site-nav" aria-label="Main">
+            <NavLink href="" Match="NavLinkMatch.All">Securities <span lang="ar">الأسهم</span></NavLink>
+            <NavLink href="indices" Match="NavLinkMatch.Prefix">Indices <span lang="ar">المؤشرات</span></NavLink>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    @Body
+</main>
+
+<footer class="site-footer container">
+    EgxSharp demo site. Synthetic sample data only; nothing here is investment advice.
+</footer>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

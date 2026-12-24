@@ -1,0 +1,114 @@
+@namespace EgxSharp.Web.Components.Charts
+
+@if (!_hasData)
+{
+    <p class="chart-empty">No data to chart for this range. / لا توجد بيانات في هذه الفترة.</p>
+}
+else
+{
+    <figure class="chart">
+        <svg viewBox="0 0 @Width @Height" width="100%" role="img" aria-label="@Title" xmlns="http://www.w3.org/2000/svg" class="chart-svg">
+            <rect x="@F(PadLeft)" y="@F(PadTop)" width="@F(PlotWidth)" height="@F(PlotHeight)" class="chart-plot" />
+
+            @foreach (var t in YTicks())
+            {
+                var y = Y(t);
+                <line x1="@F(PadLeft)" x2="@F(Width - PadRight)" y1="@F(y)" y2="@F(y)" class="chart-grid" />
+                @SvgText(PadLeft - 6, y + 4, Format(t), "end")
+            }
+
+            @if (ShowXAxis)
+            {
+                @foreach (var i in XTickIndexes())
+                {
+                    var x = X(i);
+                    // Keep the first and last labels inside the drawing.
+                    var anchor = _dates.Count > 1 && i == 0 ? "start" : _dates.Count > 1 && i == _dates.Count - 1 ? "end" : "middle";
+                    var lx = anchor == "start" ? x - Step / 2 : anchor == "end" ? x + Step / 2 : x;
+                    <line x1="@F(x)" x2="@F(x)" y1="@F(PadTop + PlotHeight)" y2="@F(PadTop + PlotHeight + 4)" class="chart-axis" />
+                    @SvgText(lx, Height - 8, DateLabel(_dates[i]), anchor)
+                }
+            }
+
+            @foreach (var level in Levels)
+            {
+                if (level.Value < _min || level.Value > _max) continue;
+                var y = Y(level.Value);
+                <line x1="@F(PadLeft)" x2="@F(Width - PadRight)" y1="@F(y)" y2="@F(y)" stroke="@level.Color" stroke-dasharray="4 3" stroke-width="1" />
+                @if (level.Label is not null)
+                {
+                    @SvgText(Width - PadRight - 4, y - 3, level.Label, "end", "chart-label chart-level-label")
+                }
+            }
+
+            @foreach (var band in Bands)
+            {
+                @foreach (var poly in BandPolygons(band))
+                {
+                    <polygon points="@poly" fill="@band.Color" fill-opacity="@F(band.Opacity)" stroke="none" />
+                }
+            }
+
+            @foreach (var s in Series.Where(s => s.Kind == ChartSeriesKind.Bars))
+            {
+                var w = Math.Max(1, Step * 0.7);
+                var baseY = Baseline;
+                @foreach (var p in s.Points)
+                {
+                    if (p.Value is not { } v || !double.IsFinite(v) || !_index.TryGetValue(p.Date, out var i)) continue;
+                    var y = Y(v);
+                    <rect x="@F(X(i) - w / 2)" y="@F(Math.Min(y, baseY))" width="@F(w)" height="@F(Math.Max(0.5, Math.Abs(baseY - y)))"
+                          fill="@(v < 0 && s.NegativeColor is not null ? s.NegativeColor : s.Color)" />
+                }
+            }
+
+            @if (Candles.Count > 0)
+            {
+                var w = Math.Max(1, Step * 0.6);
+                @foreach (var c in Candles)
+                {
+                    if (!_index.TryGetValue(c.Date, out var i)) continue;
+                    var x = X(i);
+                    var color = c.Close >= c.Open ? ChartColors.Up : ChartColors.Down;
+                    var top = Y(Math.Max(c.Open, c.Close));
+                    var bottom = Y(Math.Min(c.Open, c.Close));
+                    <line x1="@F(x)" x2="@F(x)" y1="@F(Y(c.High))" y2="@F(Y(c.Low))" stroke="@color" stroke-width="1" />
+                    <rect x="@F(x - w / 2)" y="@F(top)" width="@F(w)" height="@F(Math.Max(0.8, bottom - top))" fill="@color" />
+                }
+            }
+
+            @foreach (var s in Series.Where(s => s.Kind == ChartSeriesKind.Line))
+            {
+                var d = LinePath(s);
+                if (d.Length == 0) continue;
+                <path d="@d" fill="none" stroke="@s.Color" stroke-width="@F(s.StrokeWidth)" stroke-linejoin="round" stroke-linecap="round"
+                      stroke-dasharray="@(s.Dashed ? "5 3" : null)" />
+            }
+
+            <g class="chart-hover">
+                @for (var i = 0; i < _dates.Count; i++)
+                {
+                    <rect x="@F(PadLeft + i * Step)" y="@F(PadTop)" width="@F(Step)" height="@F(PlotHeight)"><title>@HoverText(i)</title></rect>
+                }
+            </g>
+        </svg>
+
+        @if (ShowLegend)
+        {
+            <figcaption class="chart-legend">
+                @if (Candles.Count > 0)
+                {
+                    <span><i style="background:@ChartColors.Up"></i><i style="background:@ChartColors.Down"></i>@CandleName</span>
+                }
+                @foreach (var s in Series.Where(s => s.ShowInLegend))
+                {
+                    <span><i style="background:@s.Color"></i>@s.Name</span>
+                }
+                @foreach (var b in Bands)
+                {
+                    <span><i style="background:@b.Color;opacity:.4"></i>@b.Name</span>
+                }
+            </figcaption>
+        }
+    </figure>
+}

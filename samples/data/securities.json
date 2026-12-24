@@ -1,0 +1,67 @@
+[
+  {
+    "symbol": "SMPBK",
+    "isin": null,
+    "nameEn": "Sample Bank (synthetic)",
+    "nameAr": "\u0628\u0646\u0643 \u062A\u062C\u0631\u064A\u0628\u064A (\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629)",
+    "sector": "BANKS",
+    "currency": "EGP",
+    "isActive": true,
+    "aliases": [
+      "SMPBK.CA",
+      "SMPBK.EGX"
+    ]
+  },
+  {
+    "symbol": "SMPRE",
+    "isin": null,
+    "nameEn": "Sample Real Estate (synthetic)",
+    "nameAr": "\u0639\u0642\u0627\u0631\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629 (\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629)",
+    "sector": "REALESTATE",
+    "currency": "EGP",
+    "isActive": true,
+    "aliases": [
+      "SMPRE.CA",
+      "SMPRE.EGX"
+    ]
+  },
+  {
+    "symbol": "SMPFD",
+    "isin": null,
+    "nameEn": "Sample Foods (synthetic)",
+    "nameAr": "\u0623\u063A\u0630\u064A\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629 (\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629)",
+    "sector": "FOOD",
+    "currency": "EGP",
+    "isActive": true,
+    "aliases": [
+      "SMPFD.CA",
+      "SMPFD.EGX"
+    ]
+  },
+  {
+    "symbol": "SMPTL",
+    "isin": null,
+    "nameEn": "Sample Telecom (synthetic)",
+    "nameAr": "\u0627\u062A\u0635\u0627\u0644\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629 (\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629)",
+    "sector": "TELECOM",
+    "currency": "EGP",
+    "isActive": true,
+    "aliases": [
+      "SMPTL.CA",
+      "SMPTL.EGX"
+    ]
+  },
+  {
+    "symbol": "SMPIN",
+    "isin": null,
+    "nameEn": "Sample Industries (synthetic)",
+    "nameAr": "\u0635\u0646\u0627\u0639\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629 (\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629)",
+    "sector": "INDUSTRIALS",
+    "currency": "EGP",
+    "isActive": true,
+    "aliases": [
+      "SMPIN.CA",
+      "SMPIN.EGX"
+    ]
+  }
+]

@@ -1,0 +1,143 @@
+[
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 4102710,
+      "OperatingIncome": 469084,
+      "NetIncome": 335060
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 10256774,
+      "TotalLiabilities": 6154065,
+      "TotalEquity": 4102710
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 402072,
+      "CapitalExpenditure": -167530,
+      "FreeCashFlow": 234542
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 5182711,
+      "OperatingIncome": 731304,
+      "NetIncome": 522360
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 12956778,
+      "TotalLiabilities": 7774067,
+      "TotalEquity": 5182711
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 626832,
+      "CapitalExpenditure": -261180,
+      "FreeCashFlow": 365652
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 5909565,
+      "OperatingIncome": 1236383,
+      "NetIncome": 883131
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 14773912,
+      "TotalLiabilities": 8864347,
+      "TotalEquity": 5909565
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 1059757,
+      "CapitalExpenditure": -441566,
+      "FreeCashFlow": 618192
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-03-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 1453079,
+      "NetIncome": 145308
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-06-30",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 1337127,
+      "NetIncome": 133713
+    }
+  },
+  {
+    "symbol": "SMPTL",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-09-30",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 1355790,
+      "NetIncome": 135579
+    }
+  }
+]

@@ -1,0 +1,68 @@
+@page "/indices"
+@rendermode InteractiveServer
+@inject EgxClient Egx
+
+<PageTitle>Indices · EgxSharp</PageTitle>
+
+<h1>Indices <span class="h-ar" lang="ar" dir="rtl">المؤشرات</span></h1>
+
+@if (_rows is null)
+{
+    <p class="muted">Loading…</p>
+}
+else if (_rows.Count == 0)
+{
+    <p class="empty">No index data in the data folder.</p>
+}
+else
+{
+    <div class="index-grid">
+        @foreach (var r in _rows)
+        {
+            <a class="card index-card" href="@($"indices/{Uri.EscapeDataString(r.Code)}")">
+                <div class="index-head">
+                    <span class="ticker">@r.Code</span>
+                    @if (r.Last is not null)
+                    {
+                        <span class="muted small">@Fmt.Date(r.Last.Date)</span>
+                    }
+                </div>
+                @if (r.Last is not null)
+                {
+                    <div class="quote-price">@Fmt.Price(r.Last.Close)</div>
+                    @if (r.ChangePct is { } c)
+                    {
+                        <div class="@(c >= 0 ? "up" : "down") small">@Fmt.Percent(c) on the day</div>
+                    }
+                    <SvgChart Title="@($"{r.Code} last 3 months")" Height="90" ShowXAxis="false" ShowLegend="false" Series="r.Spark" />
+                }
+                else
+                {
+                    <p class="muted">No values.</p>
+                }
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private sealed record Row(string Code, IndexValue? Last, double? ChangePct, IReadOnlyList<ChartSeries> Spark);
+
+    private List<Row>? _rows;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var rows = new List<Row>();
+        foreach (var code in await Egx.GetIndexCodesAsync())
+        {
+            var all = await Egx.GetAllIndexValuesAsync(code);
+            var last = all.Count > 0 ? all[^1] : null;
+            double? change = all.Count > 1 && all[^2].Close != 0 ? (double)((all[^1].Close - all[^2].Close) / all[^2].Close * 100) : null;
+            IReadOnlyList<ChartSeries> spark = last is null
+                ? []
+                : [new ChartSeries(code, ChartColors.Price, all.Where(v => v.Date >= last.Date.AddMonths(-3)).Select(v => new ChartPoint(v.Date, (double)v.Close)).ToList())];
+            rows.Add(new Row(code, last, change, spark));
+        }
+        _rows = rows;
+    }
+}

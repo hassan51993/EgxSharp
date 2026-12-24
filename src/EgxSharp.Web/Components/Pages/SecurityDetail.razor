@@ -1,0 +1,341 @@
+@page "/security/{Symbol}"
+@rendermode InteractiveServer
+@inject EgxClient Egx
+
+<PageTitle>@(_security is null ? "Security" : _security.Symbol) · EgxSharp</PageTitle>
+
+@if (_loading)
+{
+    <p class="muted">Loading…</p>
+}
+else if (_security is null)
+{
+    <div class="not-found">
+        <h1>Security not found</h1>
+        <p>No security matches “<strong>@Symbol</strong>”. Try a ticker such as SMPBK, an alias such as SMPBK.CA, an ISIN, or a name.</p>
+        <p lang="ar" dir="rtl">لم يتم العثور على ورقة مالية بهذا الرمز.</p>
+        <p><a href="">Back to the securities list</a></p>
+    </div>
+}
+else
+{
+    var s = _security;
+    <header class="page-head">
+        <div>
+            <h1><span class="ticker">@s.Symbol</span> @s.NameEn</h1>
+            @if (!string.IsNullOrEmpty(s.NameAr))
+            {
+                <p class="name-ar" dir="auto" lang="ar">@s.NameAr</p>
+            }
+            <p class="muted">
+                Sector: @(_sector?.NameEn ?? s.Sector ?? "—")
+                @if (_sector?.NameAr is not null)
+                {
+                    <span dir="auto"> / @_sector.NameAr</span>
+                }
+                · Currency: @s.Currency
+                @if (s.Isin is not null) { <span> · ISIN: @s.Isin</span> }
+                @if (s.Aliases.Count > 0) { <span> · Also known as: @string.Join(", ", s.Aliases)</span> }
+            </p>
+            @if (!string.Equals(Symbol, s.Symbol, StringComparison.Ordinal))
+            {
+                <p class="note">“@Symbol” resolved to <strong>@s.Symbol</strong>.</p>
+            }
+        </div>
+        @if (_result is { Bars.Count: > 0 } r)
+        {
+            var lastBar = r.Bars[^1];
+            var firstBar = r.Bars[0];
+            var change = firstBar.Close == 0 ? 0 : (double)((lastBar.Close - firstBar.Close) / firstBar.Close * 100);
+            <div class="quote">
+                <div class="quote-price">@Fmt.Price(lastBar.Close) <small>@s.Currency</small></div>
+                <div class="@(change >= 0 ? "up" : "down")">@Fmt.Percent(change) over the range</div>
+                <div class="muted">Last bar @Fmt.Date(lastBar.Date)</div>
+            </div>
+        }
+    </header>
+
+    <nav class="section-nav" aria-label="Sections">
+        <a href="@($"{Here}#chart")">Chart</a>
+        <a href="@($"{Here}#bars")">Recent bars</a>
+        <a href="@($"{Here}#quality")">Data quality</a>
+        <a href="@($"{Here}#dividends")">Dividends</a>
+        <a href="@($"{Here}#splits")">Splits</a>
+        <a href="@($"{Here}#financials")">Financial statements</a>
+        <a href="@($"{Here}#disclosures")">Disclosures</a>
+    </nav>
+
+    <section id="chart" class="card">
+        <div class="toolbar">
+            <label class="field">
+                <span>From</span>
+                <input type="date" min="@Fmt.Date(_firstDate)" max="@Fmt.Date(_lastDate)" @bind="From" @bind:after="ReloadAsync" />
+            </label>
+            <label class="field">
+                <span>To</span>
+                <input type="date" min="@Fmt.Date(_firstDate)" max="@Fmt.Date(_lastDate)" @bind="To" @bind:after="ReloadAsync" />
+            </label>
+            <label class="field">
+                <span>Range</span>
+                <select @bind="Preset" @bind:after="ApplyPresetAsync">
+                    <option value="">Custom</option>
+                    <option value="1m">1 month</option>
+                    <option value="3m">3 months</option>
+                    <option value="6m">6 months</option>
+                    <option value="1y">1 year</option>
+                    <option value="all">All data</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Chart</span>
+                <select @bind="ChartType">
+                    <option value="line">Line (close)</option>
+                    <option value="candles">Candlesticks</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Overlay</span>
+                <select @bind="Overlay" @bind:after="ReloadAsync">
+                    <option value="none">None</option>
+                    <option value="sma">SMA(20)</option>
+                    <option value="ema">EMA(20)</option>
+                    <option value="bollinger">Bollinger(20, 2)</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Lower panel</span>
+                <select @bind="Lower" @bind:after="ReloadAsync">
+                    <option value="rsi">RSI(14)</option>
+                    <option value="macd">MACD(12, 26, 9)</option>
+                </select>
+            </label>
+            <label class="field check">
+                <input type="checkbox" @bind="Adjusted" @bind:after="ReloadAsync" />
+                <span>Adjusted for splits/dividends <span lang="ar">معدّل للتوزيعات والتجزئة</span></span>
+            </label>
+        </div>
+
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
+        }
+        else if (_result is not null)
+        {
+            <h2 class="panel-title">Price @(Adjusted ? "(adjusted)" : "(as traded)")</h2>
+            <SvgChart Title="@($"{s.Symbol} price")" Height="320" CandleName="@s.Symbol"
+                      Series="@(ChartType == "candles" ? _overlaySeries : _priceSeries)" Bands="_priceBands" Candles="@(ChartType == "candles" ? _candles : [])" />
+
+            <h2 class="panel-title">Volume</h2>
+            <SvgChart Title="@($"{s.Symbol} volume")" Height="120" Series="_volumeSeries" ShowLegend="false" />
+
+            <h2 class="panel-title">@(Lower == "macd" ? "MACD(12, 26, 9)" : "RSI(14)")</h2>
+            @if (Lower == "macd")
+            {
+                <SvgChart Title="MACD" Height="150" Series="_lowerSeries" Levels="_zeroLevel" />
+            }
+            else
+            {
+                <SvgChart Title="RSI" Height="150" Series="_lowerSeries" YMin="0" YMax="100" Levels="_rsiLevels"
+                          ValueFormat="@(v => v.ToString("0", System.Globalization.CultureInfo.InvariantCulture))" />
+            }
+
+            <dl class="stats">
+                <div><dt>Trading days</dt><dd>@_volume.Days</dd></div>
+                <div><dt>Total volume</dt><dd>@Fmt.Number(_volume.Volume)</dd></div>
+                <div><dt>Total turnover</dt><dd>@Fmt.Number(_volume.Turnover) @s.Currency</dd></div>
+                <div><dt>Average daily volume</dt><dd>@(_volume.Days == 0 ? "—" : Fmt.Number(_volume.Volume / _volume.Days))</dd></div>
+                @if (_result.Bars.Count > 0)
+                {
+                    <div><dt>Range high</dt><dd>@Fmt.Price(_result.Bars.Max(b => b.High))</dd></div>
+                    <div><dt>Range low</dt><dd>@Fmt.Price(_result.Bars.Min(b => b.Low))</dd></div>
+                }
+            </dl>
+            <p class="muted small">Volume summary covers @Fmt.Date(From) to @Fmt.Date(To), as traded (not adjusted).</p>
+        }
+    </section>
+
+    @if (_result is not null)
+    {
+        <section id="bars" class="card">
+            <h2>Recent bars <span class="muted small">last 20 in range, newest first</span></h2>
+            @if (_result.Bars.Count == 0)
+            {
+                <p class="empty">No bars in this range.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                            <tr><th>Date</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th><th class="num">Close</th><th class="num">Change</th><th class="num">Volume</th><th class="num">Turnover</th></tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = _result.Bars.Count - 1; i >= Math.Max(0, _result.Bars.Count - 20); i--)
+                            {
+                                var b = _result.Bars[i];
+                                double? chg = i > 0 && _result.Bars[i - 1].Close != 0
+                                    ? (double)((b.Close - _result.Bars[i - 1].Close) / _result.Bars[i - 1].Close * 100)
+                                    : null;
+                                <tr>
+                                    <td>@Fmt.Date(b.Date)</td>
+                                    <td class="num">@Fmt.Price(b.Open)</td>
+                                    <td class="num">@Fmt.Price(b.High)</td>
+                                    <td class="num">@Fmt.Price(b.Low)</td>
+                                    <td class="num">@Fmt.Price(b.Close)</td>
+                                    <td class="num @(chg is null ? "" : chg >= 0 ? "up" : "down")">@(chg is null ? "—" : Fmt.Percent(chg.Value))</td>
+                                    <td class="num">@Fmt.Number(b.Volume)</td>
+                                    <td class="num">@(b.Turnover is null ? "—" : Fmt.Number(b.Turnover.Value))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section id="quality" class="card">
+            <h2>Data quality <span class="badge">@_result.Issues.Count issue@(_result.Issues.Count == 1 ? "" : "s")</span></h2>
+            @if (_result.Issues.Count == 0)
+            {
+                <p class="muted">No issues found in this range.</p>
+            }
+            else
+            {
+                <p class="muted small">
+                    @foreach (var g in _result.Issues.GroupBy(i => i.Kind).OrderByDescending(g => g.Count()))
+                    {
+                        <span class="pill">@g.Key: @g.Count()</span>
+                    }
+                </p>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead><tr><th>Date</th><th>Kind</th><th>Detail</th></tr></thead>
+                        <tbody>
+                            @foreach (var issue in _result.Issues.Take(20))
+                            {
+                                <tr><td>@Fmt.Date(issue.Date)</td><td>@issue.Kind</td><td>@issue.Message</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (_result.Issues.Count > 20)
+                {
+                    <p class="muted small">Showing the first 20 of @_result.Issues.Count.</p>
+                }
+            }
+        </section>
+    }
+
+    <section id="dividends" class="card">
+        <h2>Dividends <span class="h-ar" lang="ar">التوزيعات</span></h2>
+        @if (_dividends.Count == 0)
+        {
+            <p class="muted">No dividends on record.</p>
+        }
+        else
+        {
+            <table class="data">
+                <thead><tr><th>Ex-date</th><th class="num">Per share</th><th>Currency</th><th>Payment date</th></tr></thead>
+                <tbody>
+                    @foreach (var d in _dividends.OrderByDescending(d => d.ExDate))
+                    {
+                        <tr><td>@Fmt.Date(d.ExDate)</td><td class="num">@Fmt.Price(d.AmountPerShare)</td><td>@d.Currency</td><td>@Fmt.Date(d.PaymentDate)</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section id="splits" class="card">
+        <h2>Splits and bonus issues <span class="h-ar" lang="ar">التجزئة وأسهم المنحة</span></h2>
+        @if (_splits.Count == 0)
+        {
+            <p class="muted">No splits on record.</p>
+        }
+        else
+        {
+            <table class="data">
+                <thead><tr><th>Date</th><th class="num">Ratio (new per old)</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    @foreach (var sp in _splits.OrderByDescending(x => x.Date))
+                    {
+                        <tr><td>@Fmt.Date(sp.Date)</td><td class="num">@Fmt.Ratio(sp.Ratio)</td><td>@SplitMeaning(sp.Ratio)</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section id="financials" class="card">
+        <h2>Financial statements <span class="h-ar" lang="ar">القوائم المالية</span></h2>
+        @if (_financials.Count == 0)
+        {
+            <p class="muted">No financial statements on record.</p>
+        }
+        else
+        {
+            @foreach (var group in _financials.GroupBy(f => (f.Type, f.Period)).OrderBy(g => g.Key.Type).ThenBy(g => g.Key.Period))
+            {
+                var periods = group.OrderByDescending(f => f.PeriodEnd).Take(8).ToList();
+                var items = periods.SelectMany(p => p.Items.Keys).Distinct().ToList();
+                <h3>@TypeName(group.Key.Type) · @group.Key.Period <span class="muted small">(@periods[0].Currency)</span></h3>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                @foreach (var p in periods) { <th class="num">@Fmt.Date(p.PeriodEnd)</th> }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in items)
+                            {
+                                <tr>
+                                    <td>@Fmt.ItemName(item)</td>
+                                    @foreach (var p in periods)
+                                    {
+                                        <td class="num">@(p.Items.TryGetValue(item, out var v) ? Fmt.Number(v) : "—")</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </section>
+
+    <section id="disclosures" class="card">
+        <h2>Disclosures <span class="h-ar" lang="ar">الإفصاحات</span></h2>
+        @if (_disclosures.Count == 0)
+        {
+            <p class="muted">No disclosures on record.</p>
+        }
+        else
+        {
+            <table class="data">
+                <thead><tr><th>Date</th><th>Category</th><th>Title</th><th>العنوان</th></tr></thead>
+                <tbody>
+                    @foreach (var d in _disclosures)
+                    {
+                        <tr>
+                            <td>@Fmt.Date(d.Date)</td>
+                            <td>@(d.Category ?? "—")</td>
+                            <td dir="auto">
+                                @if (IsSafeLink(d.SourceUrl))
+                                {
+                                    <a href="@d.SourceUrl" rel="noopener noreferrer" target="_blank">@d.Title</a>
+                                }
+                                else
+                                {
+                                    @d.Title
+                                }
+                            </td>
+                            <td dir="auto" lang="ar">@d.TitleAr</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
