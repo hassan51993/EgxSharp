@@ -5,9 +5,9 @@
 [![CI](https://github.com/hassan51993/EgxSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/hassan51993/EgxSharp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
-![Status: preview](https://img.shields.io/badge/status-0.x%20preview-orange.svg)
+![Use: educational](https://img.shields.io/badge/use-educational%20only-orange.svg)
 
-> **Work in progress. Not final. Not for production use yet.**
+> **For educational use only. Not investment advice.**
 > Versions stay at 0.x until 1.0. APIs may change without notice.
 
 Every EGX data source spells tickers differently (`COMI`, `COMI.CA`, `COMI.EGX`), skips days, repeats rows

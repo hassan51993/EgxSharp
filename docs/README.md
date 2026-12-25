@@ -1,6 +1,6 @@
 # EgxSharp docs
 
-> Work in progress, not final, not for production.
+> For educational use only. Not investment advice.
 
 | Page | What it covers |
 | --- | --- |

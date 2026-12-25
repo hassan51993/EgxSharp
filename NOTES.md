@@ -14,6 +14,7 @@ Last updated: 2026-12-25 (UTC).
 - Version 0.1.0-preview.1. Not published to NuGet.
 - Public on GitHub (hassan51993/EgxSharp). Merged: docs (#1), market holidays + 400 for bad query values (#2),
   English-only WIP notice (#3), launch README + contributing + issue templates (#4), CSV price importer (#5).
+  The WIP notice was replaced by an educational-use-only notice (English only).
 - CI: one ubuntu-latest job, path filters, cancel-in-progress. Green on main.
 
 ## Holds (need the maintainer's approval)

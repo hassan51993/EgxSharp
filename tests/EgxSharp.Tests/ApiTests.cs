@@ -25,10 +25,12 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Root_shows_work_in_progress_notice()
+    public async Task Root_shows_educational_use_notice()
     {
         var root = await GetJson("/");
-        Assert.Contains("Work in progress", root.GetProperty("status").GetString());
+        var status = root.GetProperty("status").GetString();
+        Assert.Contains("educational use only", status);
+        Assert.DoesNotContain("Work in progress", status);
     }
 
     [Fact]

@@ -32,15 +32,15 @@ h3 { font-size: 1rem; margin: 1.2rem 0 .5rem; }
 .container { max-width: 1180px; margin: 0 auto; padding: 0 1rem; }
 
 /* Work-in-progress banner, shown on every page. */
-.wip-banner {
+.notice-banner {
     background: var(--warn-bg);
     border-bottom: 1px solid var(--warn-border);
     padding: .45rem 1rem;
     text-align: center;
     font-size: .92rem;
 }
-.wip-banner p { margin: .1rem 0; }
-.wip-banner p[lang="ar"] { font-weight: 600; }
+.notice-banner p { margin: .1rem 0; }
+.notice-banner p[lang="ar"] { font-weight: 600; }
 
 .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.2rem; flex-wrap: wrap; }

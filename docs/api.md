@@ -10,7 +10,7 @@ Dates are `yyyy-MM-dd`. `from` and `to` are optional; leaving them out means all
 
 | Method and path | Query | Returns |
 | --- | --- | --- |
-| `GET /` | | name, work-in-progress notice, endpoint list |
+| `GET /` | | name, educational-use notice, endpoint list |
 | `GET /api/sectors` | | sectors |
 | `GET /api/securities` | `sector`, `q` | securities; `q` matches ticker, name or alias |
 | `GET /api/securities/{symbol}` | | one security |

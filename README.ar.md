@@ -1,6 +1,6 @@
 # EgxSharp
 
-> **Work in progress. Not final. Not for production use yet.**
+> **For educational use only. Not investment advice.**
 > Versions stay at 0.x until 1.0. APIs may change without notice.
 
 EgxSharp مكتبة .NET لبيانات البورصة المصرية (EGX): الأسعار اليومية وأحجام التداول، قيم المؤشرات،
