@@ -9,15 +9,18 @@ var dataDir = Path.IsPathRooted(configured) ? configured : Path.GetFullPath(Path
 builder.Services.AddEgxSharpFromFolder(dataDir);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
+// Bad query values (for example ?type=Nope) answer 400, not 500, in every environment.
+builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
 
 var app = builder.Build();
 app.Logger.LogInformation("EgxSharp API reading data from {DataDirectory}", dataDir);
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.MapGet("/", () => Results.Ok(new
 {
     name = "EgxSharp API",
-    status = "Work in progress, not final, not for production use. / تحت التطوير، مش نسخة نهائية، ومش للاستخدام في production.",
+    status = "Work in progress, not final, not for production use.",
     notice = "EgxSharp ships no market data. This API serves whatever data folder it is pointed at.",
     endpoints = new[]
     {
@@ -25,7 +28,7 @@ app.MapGet("/", () => Results.Ok(new
         "GET /api/securities/{symbol}/prices?from=&to=&adjusted=", "GET /api/securities/{symbol}/volume?from=&to=",
         "GET /api/securities/{symbol}/dividends", "GET /api/securities/{symbol}/splits",
         "GET /api/securities/{symbol}/financials?type=&period=", "GET /api/securities/{symbol}/disclosures",
-        "GET /api/securities/{symbol}/indicators/{kind}?period=&from=&to=", "GET /api/indices", "GET /api/indices/{code}?from=&to=",
+        "GET /api/securities/{symbol}/indicators/{kind}?period=&from=&to=", "GET /api/indices", "GET /api/indices/{code}?from=&to=", "GET /api/holidays?year=",
     },
 }));
 
@@ -89,6 +92,12 @@ api.MapGet("/securities/{symbol}/indicators/{kind}", async (EgxClient c, string 
     if (Range(from, to) is { } bad) return bad;
     var series = await c.GetIndicatorAsync(s.Symbol, k, from ?? DateOnly.MinValue, to ?? DateOnly.MaxValue, period, ct: ct);
     return Results.Ok(new { symbol = s.Symbol, indicator = series.Name, period, dates = series.Dates, lines = series.Lines });
+});
+
+api.MapGet("/holidays", async (EgxClient c, int? year, CancellationToken ct) =>
+{
+    var list = await c.GetHolidaysAsync(ct);
+    return Results.Ok(year is null ? list : list.Where(h => h.Date.Year == year).ToList());
 });
 
 api.MapGet("/indices", (EgxClient c, CancellationToken ct) => c.GetIndexCodesAsync(ct));

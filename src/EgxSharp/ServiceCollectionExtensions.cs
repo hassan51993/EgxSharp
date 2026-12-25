@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ICorporateActionProvider>(source);
         services.AddSingleton<IFundamentalsProvider>(source);
         services.AddSingleton<IDisclosureProvider>(source);
+        services.AddSingleton<IMarketCalendar>(source);
         services.AddSingleton<EgxClient>();
         return services;
     }

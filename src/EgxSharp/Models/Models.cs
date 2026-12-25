@@ -63,3 +63,6 @@ public sealed record Disclosure
 }
 
 public sealed record SectorInfo(string Code, string NameEn, string? NameAr = null);
+
+/// <summary>A day the exchange is closed although it is a Sunday-to-Thursday weekday.</summary>
+public sealed record MarketHoliday(DateOnly Date, string Name, string? NameAr = null);

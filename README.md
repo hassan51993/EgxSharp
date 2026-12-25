@@ -118,7 +118,7 @@ See [docs/data-sources.md](docs/data-sources.md) and [DISCLAIMER.md](DISCLAIMER.
 ## Docs
 
 [Getting started](docs/getting-started.md) · [Data folder format](docs/data-folder.md) ·
-[Cleaning and adjustment](docs/cleaning.md) · [Indicators](docs/indicators.md) · [HTTP API](docs/api.md) ·
+[Cleaning and adjustment](docs/cleaning.md) · [Market holidays](docs/holidays.md) · [Indicators](docs/indicators.md) · [HTTP API](docs/api.md) ·
 [Data sources](docs/data-sources.md) · Arabic overview: [README.ar.md](README.ar.md)
 
 ## Contributing
