@@ -1,0 +1,33 @@
+# Lean CI for a PUBLIC repo: standard GitHub-hosted runners are free there.
+# Do NOT enable Actions while the repo is private (that spends paid minutes).
+name: ci
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest      # one standard Linux runner, no matrix
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - run: dotnet restore EgxSharp.slnx
+      - run: dotnet build EgxSharp.slnx --no-restore -c Release
+      - run: dotnet test EgxSharp.slnx --no-build -c Release
