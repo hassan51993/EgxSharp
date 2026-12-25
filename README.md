@@ -108,7 +108,7 @@ responsible for that source's terms. The data in `samples/data` is entirely made
 
 | Source | Status |
 | --- | --- |
-| Your own CSV/JSON folder | supported, the default ([format](docs/data-folder.md)) |
+| Your own CSV/JSON folder | supported, the default ([format](docs/data-folder.md), [import any export](docs/importing.md)) |
 | EODHD | optional adapter, needs your own API token |
 | EGX website | not used: terms of use not confirmed |
 | Yahoo Finance | not included: personal use only |
@@ -117,7 +117,7 @@ See [docs/data-sources.md](docs/data-sources.md) and [DISCLAIMER.md](DISCLAIMER.
 
 ## Docs
 
-[Getting started](docs/getting-started.md) · [Data folder format](docs/data-folder.md) ·
+[Getting started](docs/getting-started.md) · [Data folder format](docs/data-folder.md) · [Importing price files](docs/importing.md) ·
 [Cleaning and adjustment](docs/cleaning.md) · [Market holidays](docs/holidays.md) · [Indicators](docs/indicators.md) · [HTTP API](docs/api.md) ·
 [Data sources](docs/data-sources.md) · Arabic overview: [README.ar.md](README.ar.md)
 
