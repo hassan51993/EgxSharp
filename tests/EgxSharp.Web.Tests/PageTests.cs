@@ -4,7 +4,6 @@ namespace EgxSharp.Web.Tests;
 
 public class PageTests(WebAppFactory factory) : IClassFixture<WebAppFactory>
 {
-    private const string BannerAr = "تحت التطوير، مش نسخة نهائية، ومش للاستخدام في production. البيانات المعروضة مصطنعة.";
     private const string BannerEn = "Work in progress, not final, not for production use. Data shown is synthetic.";
 
     private async Task<(HttpStatusCode Status, string Html)> GetAsync(string url)
@@ -23,7 +22,7 @@ public class PageTests(WebAppFactory factory) : IClassFixture<WebAppFactory>
         Assert.Contains("SMPBK", html);
         Assert.Contains("SMPIN", html);
         Assert.Contains(BannerEn, html);
-        Assert.Contains(BannerAr, html);
+        Assert.DoesNotContain("تحت التطوير", html);
         Assert.Contains("href=\"security/SMPBK\"", html);
     }
 
