@@ -1,6 +1,6 @@
 # EgxSharp docs
 
-> Work in progress, not final, not for production. / تحت التطوير، مش نهائي، ومش للـ production.
+> Work in progress, not final, not for production.
 
 | Page | What it covers |
 | --- | --- |

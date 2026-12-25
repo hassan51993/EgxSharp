@@ -2,9 +2,6 @@
 
 > **Work in progress. Not final. Not for production use yet.**
 > Versions stay at 0.x until 1.0. APIs may change without notice.
->
-> **تحت التطوير. مش نسخة نهائية. ومش للاستخدام في production لسه.**
-> الإصدارات هتفضل 0.x لحد 1.0، والـ API ممكن يتغير.
 
 EgxSharp is a .NET client library for Egyptian Exchange (EGX) data: daily prices and volumes,
 index values, dividends and splits (with price adjustment), company and sector info,
