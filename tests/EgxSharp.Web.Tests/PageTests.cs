@@ -4,7 +4,7 @@ namespace EgxSharp.Web.Tests;
 
 public class PageTests(WebAppFactory factory) : IClassFixture<WebAppFactory>
 {
-    private const string BannerEn = "Work in progress, not final, not for production use. Data shown is synthetic.";
+    private const string BannerEn = "For educational use only. Not investment advice. Data shown is synthetic.";
 
     private async Task<(HttpStatusCode Status, string Html)> GetAsync(string url)
     {

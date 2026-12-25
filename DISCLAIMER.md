@@ -2,7 +2,7 @@
 
 **English**
 
-- EgxSharp is a work in progress and is not ready for production use.
+- EgxSharp is for educational use only. Do not use it to make investment or trading decisions.
 - EgxSharp is software only. It is not a market data license and ships no market data.
   The data in `samples/data` is synthetic: every company, ticker, price, statement and disclosure there is made up.
 - You are responsible for the terms of every data source you connect, including rate limits and redistribution.

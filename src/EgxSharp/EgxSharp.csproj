@@ -11,7 +11,7 @@
     <PackageId>EgxSharp</PackageId>
     <Version>0.1.0-preview.1</Version>
     <Authors>EgxSharp contributors</Authors>
-    <Description>WORK IN PROGRESS, not for production. .NET client for Egyptian Exchange (EGX) data: prices, indices, corporate actions, company info, financials, disclosures and technical indicators. Ships no market data.</Description>
+    <Description>For educational use only, not investment advice. .NET client for Egyptian Exchange (EGX) data: prices, indices, corporate actions, company info, financials, disclosures and technical indicators. Ships no market data.</Description>
     <PackageTags>egx;egypt;stock;market-data;finance;indicators</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
