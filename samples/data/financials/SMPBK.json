@@ -1,0 +1,143 @@
+[
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 5964652,
+      "OperatingIncome": 692318,
+      "NetIncome": 494513
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 14911631,
+      "TotalLiabilities": 8946978,
+      "TotalEquity": 5964652
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2023-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 593415,
+      "CapitalExpenditure": -247256,
+      "FreeCashFlow": 346159
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 6935116,
+      "OperatingIncome": 1610343,
+      "NetIncome": 1150245
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 17337789,
+      "TotalLiabilities": 10402674,
+      "TotalEquity": 6935116
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2024-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 1380294,
+      "CapitalExpenditure": -575123,
+      "FreeCashFlow": 805172
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 7639749,
+      "OperatingIncome": 1009234,
+      "NetIncome": 720882
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "BalanceSheet",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "TotalAssets": 19099373,
+      "TotalLiabilities": 11459624,
+      "TotalEquity": 7639749
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "CashFlow",
+    "period": "Annual",
+    "periodEnd": "2025-12-31",
+    "currency": "EGP",
+    "items": {
+      "OperatingCashFlow": 865058,
+      "CapitalExpenditure": -360441,
+      "FreeCashFlow": 504617
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-03-31",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 1950483,
+      "NetIncome": 195048
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-06-30",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 2017597,
+      "NetIncome": 201760
+    }
+  },
+  {
+    "symbol": "SMPBK",
+    "type": "Income",
+    "period": "Quarterly",
+    "periodEnd": "2026-09-30",
+    "currency": "EGP",
+    "items": {
+      "Revenue": 1971399,
+      "NetIncome": 197140
+    }
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "symbol": "SMPBK",
+    "date": "2026-03-01",
+    "title": "Board approves annual results (synthetic)",
+    "titleAr": "\u0645\u062C\u0644\u0633 \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u064A\u0639\u062A\u0645\u062F \u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0633\u0646\u0648\u064A\u0629 (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Results",
+    "sourceUrl": null
+  },
+  {
+    "symbol": "SMPBK",
+    "date": "2026-03-20",
+    "title": "General assembly approves cash dividend (synthetic)",
+    "titleAr": "\u0627\u0644\u062C\u0645\u0639\u064A\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 \u062A\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u062A\u0648\u0632\u064A\u0639 \u0646\u0642\u062F\u064A (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Dividends",
+    "sourceUrl": null
+  },
+  {
+    "symbol": "SMPRE",
+    "date": "2026-02-10",
+    "title": "Bonus share issue announced (synthetic)",
+    "titleAr": "\u0625\u0639\u0644\u0627\u0646 \u062A\u0648\u0632\u064A\u0639 \u0623\u0633\u0647\u0645 \u0645\u062C\u0627\u0646\u064A\u0629 (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Corporate action",
+    "sourceUrl": null
+  },
+  {
+    "symbol": "SMPIN",
+    "date": "2025-08-20",
+    "title": "Stock split approved (synthetic)",
+    "titleAr": "\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u062A\u062C\u0632\u0626\u0629 \u0627\u0644\u0633\u0647\u0645 (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Corporate action",
+    "sourceUrl": null
+  },
+  {
+    "symbol": "SMPFD",
+    "date": "2026-11-12",
+    "title": "Q3 results published (synthetic)",
+    "titleAr": "\u0646\u0634\u0631 \u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0631\u0628\u0639 \u0627\u0644\u062B\u0627\u0644\u062B (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Results",
+    "sourceUrl": null
+  },
+  {
+    "symbol": "SMPTL",
+    "date": "2026-10-05",
+    "title": "New board member appointed (synthetic)",
+    "titleAr": "\u062A\u0639\u064A\u064A\u0646 \u0639\u0636\u0648 \u0645\u062C\u0644\u0633 \u0625\u062F\u0627\u0631\u0629 \u062C\u062F\u064A\u062F (\u0645\u0635\u0637\u0646\u0639)",
+    "category": "Governance",
+    "sourceUrl": null
+  }
+]
