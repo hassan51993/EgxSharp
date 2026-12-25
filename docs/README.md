@@ -10,3 +10,4 @@
 | [Technical indicators](indicators.md) | SMA, EMA, RSI, MACD, Bollinger: formulas, defaults, warm-up |
 | [HTTP API](api.md) | Every endpoint, parameters, responses and errors |
 | [Data sources](data-sources.md) | Which sources are supported, and their terms |
+| [Good first issues](good-first-issues.md) | Small tasks for new contributors |
