@@ -17,11 +17,12 @@ namespace EgxSharp.Providers.Files;
 /// splits.csv             Symbol,Date,Ratio
 /// financials/{SYMBOL}.json  list of FinancialStatement
 /// disclosures.json       list of Disclosure
+/// holidays.csv           Date,Name[,NameAr]
 /// </code>
 /// Missing files simply return empty lists.
 /// </summary>
 public sealed class FileDataSource :
-    ISecurityCatalog, IPriceProvider, IIndexProvider, ICorporateActionProvider, IFundamentalsProvider, IDisclosureProvider
+    ISecurityCatalog, IPriceProvider, IIndexProvider, ICorporateActionProvider, IFundamentalsProvider, IDisclosureProvider, IMarketCalendar
 {
     internal static readonly JsonSerializerOptions Json = new()
     {
@@ -131,6 +132,19 @@ public sealed class FileDataSource :
             .ToList();
     }
 
+    public async Task<IReadOnlyList<MarketHoliday>> GetHolidaysAsync(CancellationToken ct = default)
+    {
+        var path = Path.Combine(_root, "holidays.csv");
+        if (!File.Exists(path)) return [];
+        var rows = await ReadCsvAsync<HolidayRow>(path, ct);
+        return rows
+            .GroupBy(r => r.Date)
+            .Select(g => g.First())
+            .Select(r => new MarketHoliday(r.Date, r.Name, string.IsNullOrWhiteSpace(r.NameAr) ? null : r.NameAr))
+            .OrderBy(h => h.Date)
+            .ToList();
+    }
+
     /// <summary>Builds a path inside the data folder and refuses anything that escapes it.</summary>
     private string? SafeFile(string folder, string fileName)
     {
@@ -182,6 +196,13 @@ public sealed class FileDataSource :
         public decimal AmountPerShare { get; set; }
         public string? Currency { get; set; }
         public DateOnly? PaymentDate { get; set; }
+    }
+
+    private sealed class HolidayRow
+    {
+        public DateOnly Date { get; set; }
+        public string Name { get; set; } = "";
+        public string? NameAr { get; set; }
     }
 
     private sealed class SplitRow
