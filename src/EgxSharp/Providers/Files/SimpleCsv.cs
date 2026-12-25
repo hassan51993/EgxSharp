@@ -62,7 +62,7 @@ public static class SimpleCsv
         throw new NotSupportedException($"Type {target.Name} is not supported by SimpleCsv.");
     }
 
-    internal static List<List<string>> ParseRows(string text)
+    internal static List<List<string>> ParseRows(string text, char delimiter = ',')
     {
         var rows = new List<List<string>>();
         var row = new List<string>();
@@ -84,7 +84,7 @@ public static class SimpleCsv
             switch (ch)
             {
                 case '"': inQuotes = true; break;
-                case ',': row.Add(cell.ToString()); cell.Clear(); break;
+                case var d when d == delimiter: row.Add(cell.ToString()); cell.Clear(); break;
                 case '\r': break;
                 case '\n': row.Add(cell.ToString()); cell.Clear(); rows.Add(row); row = []; break;
                 default: cell.Append(ch); break;
