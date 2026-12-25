@@ -26,6 +26,7 @@ public sealed class EgxClient
     private readonly ICorporateActionProvider _actions;
     private readonly IFundamentalsProvider _fundamentals;
     private readonly IDisclosureProvider _disclosures;
+    private readonly IMarketCalendar? _calendar;
 
     public EgxClient(
         ISecurityCatalog catalog,
@@ -33,7 +34,8 @@ public sealed class EgxClient
         IIndexProvider indices,
         ICorporateActionProvider actions,
         IFundamentalsProvider fundamentals,
-        IDisclosureProvider disclosures)
+        IDisclosureProvider disclosures,
+        IMarketCalendar? calendar = null)
     {
         _catalog = catalog;
         _prices = prices;
@@ -41,12 +43,13 @@ public sealed class EgxClient
         _actions = actions;
         _fundamentals = fundamentals;
         _disclosures = disclosures;
+        _calendar = calendar;
     }
 
     /// <summary>Uses one object that implements every interface, such as <see cref="Providers.Files.FileDataSource"/>.</summary>
     public static EgxClient FromSource<T>(T source)
         where T : ISecurityCatalog, IPriceProvider, IIndexProvider, ICorporateActionProvider, IFundamentalsProvider, IDisclosureProvider =>
-        new(source, source, source, source, source, source);
+        new(source, source, source, source, source, source, source as IMarketCalendar);
 
     public Task<IReadOnlyList<Security>> GetSecuritiesAsync(CancellationToken ct = default) => _catalog.GetSecuritiesAsync(ct);
 
@@ -78,7 +81,7 @@ public sealed class EgxClient
         if (from > to) throw new ArgumentException("'from' must be on or before 'to'.");
         var sym = await ResolveSymbolAsync(symbol, ct);
         var raw = await _prices.GetDailyBarsAsync(sym, from, to, ct);
-        var cleaned = PriceCleaner.Clean(raw, clean);
+        var cleaned = PriceCleaner.Clean(raw, await WithHolidaysAsync(clean, ct));
         if (!adjusted || cleaned.Bars.Count == 0) return cleaned;
         var splits = await _actions.GetSplitsAsync(sym, ct);
         var dividends = await _actions.GetDividendsAsync(sym, ct);
@@ -137,6 +140,26 @@ public sealed class EgxClient
         static Dictionary<string, IReadOnlyList<double?>> One(string n, IReadOnlyList<double?> v) => new() { [n] = v };
         static Dictionary<string, IReadOnlyList<double?>> Macd(MacdResult r) => new() { ["macd"] = r.Macd, ["signal"] = r.Signal, ["histogram"] = r.Histogram };
         static Dictionary<string, IReadOnlyList<double?>> Boll(BollingerResult r) => new() { ["middle"] = r.Middle, ["upper"] = r.Upper, ["lower"] = r.Lower };
+    }
+
+    /// <summary>Known market closures from the calendar, if one was given; otherwise empty.</summary>
+    public async Task<IReadOnlyList<MarketHoliday>> GetHolidaysAsync(CancellationToken ct = default) =>
+        _calendar is null ? [] : await _calendar.GetHolidaysAsync(ct);
+
+    /// <summary>Adds the calendar's holidays to the options' own list, so they are not reported as gaps.</summary>
+    private async Task<CleanOptions?> WithHolidaysAsync(CleanOptions? clean, CancellationToken ct)
+    {
+        if (_calendar is null) return clean;
+        var holidays = await _calendar.GetHolidaysAsync(ct);
+        if (holidays.Count == 0) return clean;
+        var merged = new HashSet<DateOnly>(holidays.Select(h => h.Date));
+        if (clean is not null) merged.UnionWith(clean.Holidays);
+        return new CleanOptions
+        {
+            DropZeroVolume = clean?.DropZeroVolume ?? false,
+            ReportGaps = clean?.ReportGaps ?? true,
+            Holidays = merged,
+        };
     }
 
     private async Task<string> ResolveSymbolAsync(string symbol, CancellationToken ct)

@@ -39,3 +39,9 @@ public interface IDisclosureProvider
 {
     Task<IReadOnlyList<Disclosure>> GetDisclosuresAsync(string symbol, CancellationToken ct = default);
 }
+
+/// <summary>Known market closures, so the cleaner does not report them as missing trading days.</summary>
+public interface IMarketCalendar
+{
+    Task<IReadOnlyList<MarketHoliday>> GetHolidaysAsync(CancellationToken ct = default);
+}
