@@ -17,7 +17,7 @@ app.UseExceptionHandler();
 app.MapGet("/", () => Results.Ok(new
 {
     name = "EgxSharp API",
-    status = "Work in progress, not final, not for production use. / تحت التطوير، مش نسخة نهائية، ومش للاستخدام في production.",
+    status = "Work in progress, not final, not for production use.",
     notice = "EgxSharp ships no market data. This API serves whatever data folder it is pointed at.",
     endpoints = new[]
     {
