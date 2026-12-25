@@ -12,7 +12,7 @@ EgxSharp مكتبة .NET لبيانات البورصة المصرية (EGX): ا�
 **المكتبة مابتوزّعش أي بيانات سوق.** هي بتقرا البيانات اللي من حقك تستخدمها (ملفاتك أو حساب عند مزوّد بيانات)
 وبتنضّفها وتوحّدها في شكل واحد. اقرا [DISCLAIMER.md](DISCLAIMER.md).
 
-English README: [README.md](README.md)
+English README: [README.md](README.md) · الشرح الكامل (إنجليزي): [docs/](docs/README.md)
 
 ## تشغيل سريع
 

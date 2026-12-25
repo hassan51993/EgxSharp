@@ -13,7 +13,7 @@ financial statements, disclosures, and technical indicators (SMA, EMA, RSI, MACD
 **EgxSharp ships no market data.** It reads data you are allowed to use (your own files, or a
 provider account you hold) and cleans it into one shape. See [DISCLAIMER.md](DISCLAIMER.md).
 
-Arabic README: [README.ar.md](README.ar.md)
+Arabic README: [README.ar.md](README.ar.md) · Full docs: [docs/](docs/README.md)
 
 ## What is in the repo
 
