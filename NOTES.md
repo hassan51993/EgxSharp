@@ -1,6 +1,6 @@
 # NOTES (for whoever continues this work)
 
-Last updated: 2026-12-24 (UTC).
+Last updated: 2026-12-25 (UTC).
 
 ## State
 - First release scope is built and tested locally: prices + volumes, indices, dividends/splits
@@ -12,6 +12,9 @@ Last updated: 2026-12-24 (UTC).
 - Test suites: `tests/EgxSharp.Tests` (library unit tests + API integration tests) and
   `tests/EgxSharp.Web.Tests` (Blazor pages, server-rendered HTML).
 - Version 0.1.0-preview.1. Not published to NuGet.
+- Public on GitHub (hassan51993/EgxSharp). Merged: docs (#1), market holidays + 400 for bad query values (#2),
+  English-only WIP notice (#3), launch README + contributing + issue templates (#4), CSV price importer (#5).
+- CI: one ubuntu-latest job, path filters, cancel-in-progress. Green on main.
 
 ## Holds (need the maintainer's approval)
 - CI runs only while the repo is public (standard runners are free there); never enable it on a private copy.
@@ -27,11 +30,12 @@ Last updated: 2026-12-24 (UTC).
 - Yahoo Finance: left out (personal use only).
 
 ## Known gaps / next steps
-1. Real data: import CSV files you are allowed to use, or EODHD with your own account.
-2. Market holiday calendar (cleaner accepts a holiday set; none shipped).
+1. Real data: import CSV files you are allowed to use (`tools/EgxSharp.Import`), or EODHD with your own account.
+2. Holiday list: `holidays.csv` is supported, but no official list is shipped.
 3. Blazor interactive controls are covered only through URL parameters in tests (no browser run).
 4. Unknown symbols on the Blazor site return HTTP 200 with a friendly message (404 replaced the page in .NET 10).
 5. Index providers beyond files; adapters for Twelve Data / Alpha Vantage after terms checks.
+6. Starter tasks for contributors: docs/good-first-issues.md.
 
 ## How to run (local)
 ```
